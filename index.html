@@ -1,506 +1,937 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شجرة عائلة السهامات — المراشدة</title>
-  <style>
-    :root {
-      --bg: #f5efe2;
-      --gold: #c99a2e;
-      --gold-dark: #8c6211;
-      --green-dark: #0f3d24;
-      --green: #1e6b3f;
-      --leaf: #2f855a;
-      --trunk: #6b4423;
-      --ink: #1a281e;
-      --scale: 1;
-    }
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>شجرة عائلة السهامات</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --card: #ffffff;
+    --green-dark: #163829;
+    --green: #266147;
+    --green-soft: #e6f4ec;
+    --gold: #a46b3e;
+    --gold-soft: #fdf6ec;
+    --brown: #7f5539;
+    --brown-soft: #f9efe8;
+    --text: #1b2a21;
+    --muted: #586b60;
+    --border: #d7e5dc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    direction: rtl;
+    padding-bottom: 92px;
+  }
+  .splash-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: radial-gradient(circle at top, #266147 0%, #10281e 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px; color: #fff; text-align: center;
+  }
+  .splash-card {
+    max-width: 440px; width: 100%; background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(216,243,220,0.4); border-radius: 24px; padding: 26px 20px;
+    backdrop-filter: blur(8px); box-shadow: 0 22px 52px rgba(0,0,0,0.4);
+  }
+  .splash-emblem { font-size: 46px; margin-bottom: 10px; }
+  .splash-title { font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 8px; }
+  .splash-sub { font-size: 12.5px; color: #d8f3dc; margin-bottom: 14px; line-height: 1.6; }
+  .voice-pick-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .voice-pick-btn {
+    flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid rgba(216,243,220,0.5);
+    background: rgba(255,255,255,0.1); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .voice-pick-btn.active { background: #d8f3dc; color: #163829; border-color: #d8f3dc; }
+  .splash-btn {
+    width: 100%; padding: 14px 18px; border: none; border-radius: 14px;
+    background: #d8f3dc; color: #163829; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .splash-credit { margin-top: 12px; font-size: 12px; color: #d8f3dc; font-weight: 600; }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at top, #fbf7ee, var(--bg));
-      color: var(--ink);
-      line-height: 1.5;
-    }
+  .app-header {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    color: #fff; padding: 11px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .app-title { font-size: 16.5px; font-weight: 800; }
+  .app-sub { font-size: 11px; color: #d8f3dc; }
+  .header-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .icon-btn {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.34); color: #fff;
+    padding: 6px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .icon-btn.dl { background: #d8f3dc; color: #163829; border-color: #d8f3dc; }
+  .search-box input { width: 100%; padding: 9px 13px; border-radius: 12px; border: none; font-size: 14px; color: var(--text); background: #fff; }
 
-    header {
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      color: #fff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      border-bottom: 3px solid var(--gold);
-      box-shadow: 0 3px 12px rgba(0,0,0,.2);
-    }
-    .header-top {
-      max-width: 1140px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-    }
-    h1 { margin: 0; font-size: 1.15rem; }
-    .sub { font-size: .82rem; opacity: .92; }
+  .container { max-width: 960px; margin: 12px auto 0; padding: 0 12px; }
+  .tab-view { display: none !important; }
+  .tab-view.active { display: block !important; }
 
-    button, select, input {
-      font: inherit;
-      border-radius: 10px;
-      padding: 7px 12px;
-      border: 1px solid rgba(255,255,255,.3);
-      cursor: pointer;
-    }
-    .btn-light { background: #fff; color: var(--green-dark); font-weight: 700; border: none; }
+  .quick-branches { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .quick-chip {
+    background: #fff; border: 1.5px solid var(--border); color: var(--green-dark);
+    padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  }
 
-    nav {
-      max-width: 1140px;
-      margin: 10px auto 0;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .tab { background: rgba(255,255,255,.14); color: #fff; white-space: nowrap; font-weight: 600; }
-    .tab.active { background: #fef3c7; color: var(--green-dark); border-color: var(--gold); }
+  ul.tree, ul.tree ul { list-style: none; margin-right: 18px; border-right: 2px solid #a9c7b6; padding-right: 10px; }
+  ul.tree { margin-right: 0; border-right: none; padding-right: 0; }
+  li.node-item { margin: 8px 0; }
+  .node-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 11px 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .node-card.root { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .node-card.trunk { background: var(--green); color: #fff; border-color: var(--green); }
+  .node-card.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .node-card.branch { background: var(--green-soft); border-color: #8cc5a3; }
+  .node-card.dashed { background: #eef1f0; color: #495057; border-style: dashed; }
+  .node-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .node-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge-btn {
+    width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; background: rgba(22,56,41,0.12); color: var(--green-dark);
+  }
+  .root .badge-btn, .trunk .badge-btn, .gold .badge-btn { background: rgba(255,255,255,0.22); color: #fff; }
+  .node-name { font-size: 15px; font-weight: 800; }
+  .node-role { font-size: 11.5px; opacity: 0.88; }
+  .btn-group { display: flex; gap: 5px; }
+  .mini-btn { border: none; background: rgba(255,255,255,0.22); color: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+  .node-card:not(.root):not(.trunk):not(.gold) .mini-btn { background: #eef4f0; color: var(--green-dark); }
+  .chips { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .chip { font-size: 12.5px; padding: 6px 9px; border-radius: 9px; }
+  .chip.sons { background: var(--green-soft); color: var(--green-dark); }
+  .chip.daughters { background: var(--brown-soft); color: var(--brown); }
+  .children-wrap { display: none; margin-top: 6px; }
+  .children-wrap.open { display: block; }
 
-    main { max-width: 1140px; margin: 16px auto 40px; padding: 0 12px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
+  .poster-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .poster-viewport {
+    background: #fcfaf5; border: 2px solid #b7d7c3; border-radius: 16px;
+    overflow: auto; max-height: 70vh; padding: 14px;
+  }
+  .org-chart-inner { transform-origin: top right; transition: transform 0.2s ease; display: inline-block; min-width: 100%; }
+  .org-chart-title { text-align: center; background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; font-weight: 800; font-size: 16px; }
+  .org-ul { list-style: none; padding-right: 18px; border-right: 2px solid #8cc5a3; margin: 6px 0; }
+  .org-ul.root-ul { border-right: none; padding-right: 0; }
+  .org-li { margin: 8px 0; }
+  .org-box { display: inline-block; background: #fff; border: 1.5px solid #9cc2ac; border-radius: 10px; padding: 7px 11px; font-size: 13px; }
+  .org-box.root { background: var(--green-dark); color: #fff; border-color: var(--green-dark); font-size: 15px; }
+  .org-box.trunk { background: var(--green); color: #fff; border-color: var(--green); }
+  .org-box.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .org-box.branch { background: var(--green-soft); border-color: #6ab088; }
+  .org-box.dashed { background: #eef1f0; border-style: dashed; color: #495057; }
+  .org-name { font-weight: 800; }
+  .org-sub { font-size: 11px; margin-top: 3px; opacity: 0.92; }
 
-    .card {
-      background: #fffdf7;
-      border: 2px solid var(--gold);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 8px 24px rgba(140,98,17,.12);
-    }
+  .card-panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); margin-bottom: 12px; }
+  .card-panel h2 { font-size: 17px; color: var(--green-dark); margin-bottom: 6px; }
+  .card-panel p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .toolbar input {
-      background: #f4faf5;
-      color: var(--ink);
-      border: 1px solid #9ec7ab;
-      min-width: 210px;
-      cursor: text;
-    }
-    .toolbar button {
-      background: #e3f3e8;
-      color: var(--green-dark);
-      border: 1px solid #9ec7ab;
-      font-weight: 700;
-    }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .stat-tile { background: var(--green-soft); border: 1.5px solid #b7d7c3; border-radius: 14px; padding: 11px; text-align: center; }
+  .stat-num { font-size: 21px; font-weight: 800; color: var(--green-dark); }
+  .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
-    /* الشجرة الخضراء الصاعدة (الخانة 2) */
-    .forest-stage {
-      width: 100%;
-      overflow: auto;
-      border-radius: 18px;
-      border: 2px solid #8fc09d;
-      background: linear-gradient(180deg, #e7f5eb 0%, #f7fbf7 68%, #dcebd9 100%);
-      padding: 28px 18px 24px;
-      min-height: 410px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .forest-scaler {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: max-content;
-      margin: 0 auto;
-      transform: scale(var(--scale));
-      transform-origin: bottom center;
-    }
-    .up-tree { display: flex; flex-direction: column-reverse; align-items: center; }
-    .up-tree ul { display: flex; justify-content: center; margin: 0; padding: 0 0 28px 0; position: relative; list-style: none; }
-    .up-tree li { display: flex; flex-direction: column-reverse; align-items: center; padding: 0 10px; position: relative; }
-    .up-tree ul ul::after { content: ""; position: absolute; bottom: 0; left: 50%; border-right: 3px solid #2e7d4b; height: 28px; }
-    .up-tree li::before, .up-tree li::after { content: ""; position: absolute; bottom: 0; right: 0; border-bottom: 3px solid #2e7d4b; width: 50%; height: 28px; }
-    .up-tree li::after { right: auto; left: 0; border-left: 3px solid #2e7d4b; }
-    .up-tree li:only-child::before, .up-tree li:only-child::after { display: none; }
-    .up-tree li:only-child { padding-bottom: 0; }
-    .up-tree li:first-child::before, .up-tree li:last-child::after { border: 0 none; }
-    .up-tree li:first-child::after { border-bottom: 3px solid #2e7d4b; border-left: 3px solid #2e7d4b; border-bottom-left-radius: 14px; }
-    .up-tree li:last-child::before { border-bottom: 3px solid #2e7d4b; border-right: 3px solid #2e7d4b; border-bottom-right-radius: 14px; }
+  .top-names-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .name-badge { background: var(--gold-soft); border: 1px solid #e2c29b; color: var(--brown); padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 
-    .leaf {
-      position: relative; z-index: 2; color: #fff;
-      border-radius: 999px 22px 999px 22px; padding: 9px 15px;
-      min-width: 120px; max-width: 210px; text-align: center;
-      background: linear-gradient(135deg, #1f5e39, #2f855a);
-      border: 2px solid #a7f3d0; cursor: pointer;
-      box-shadow: 0 5px 14px rgba(19,78,43,.22);
-    }
-    .leaf.root { background: linear-gradient(135deg, #14532d, #2f855a); border: 3px solid var(--gold); border-radius: 18px; }
-    .leaf.hit { outline: 4px solid #facc15; }
-    .leaf-name { font-weight: 800; font-size: .92rem; }
-    .leaf-gen { font-size: .7rem; opacity: .92; }
+  .finder-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  select.person-select { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid #b7d1c1; font-size: 14px; background: #fff; }
+  .speak-primary { padding: 0 14px; border-radius: 12px; border: none; background: var(--green); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .chain-list { display: flex; flex-direction: column; gap: 8px; }
+  .chain-step { display: flex; align-items: center; gap: 10px; background: #f7faf8; border: 1px solid #d5e5dc; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
 
-    .trunk {
-      width: 46px; height: 38px;
-      background: linear-gradient(90deg, #4b3523, #7a5434, #4b3523);
-      border-radius: 0 0 14px 14px;
-    }
+  .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mode-btn { flex: 1; padding: 9px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: #f7faf8; color: var(--green-dark); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+  .mode-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .progress-wrap { width: 100%; height: 9px; background: #e4efe9; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #40916c); transition: width 0.3s ease; }
+  .game-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; font-weight: 800; color: var(--green-dark); }
+  .game-pill { background: var(--green-soft); border: 1px solid #b7d7c3; padding: 6px 10px; border-radius: 999px; }
+  .game-target { background: #f5faf7; border: 1.5px solid #cfe0d6; border-radius: 14px; padding: 13px; margin-bottom: 12px; text-align: center; }
+  .game-target-name { font-size: 18px; font-weight: 800; color: var(--green-dark); }
+  .game-target-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .game-picked { min-height: 48px; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 12px; background: #faf9f5; border: 1.5px dashed #b7d1c1; margin-bottom: 12px; align-items: center; }
+  .picked-chip { background: var(--green-dark); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .game-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .game-opt { border: 1.5px solid var(--border); background: #fff; color: var(--text); padding: 11px 8px; border-radius: 12px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+  .game-opt.used { opacity: 0.35; pointer-events: none; }
+  .game-opt.correct-mcq { background: #d8f3dc; border-color: #2d6a4f; color: #163829; }
+  .game-opt.wrong-mcq { background: #fde8e8; border-color: #c92a2a; color: #7f1d1d; }
+  .game-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .game-btn { flex: 1; min-width: 96px; padding: 11px 12px; border: none; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .game-btn.primary { background: var(--green); color: #fff; }
+  .game-btn.soft { background: var(--green-soft); color: var(--green-dark); }
+  .game-feedback { margin-top: 10px; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--green-dark); min-height: 20px; }
 
-    /* لوحة شجرة الأنبياء والمرسلين (الخانة 4) */
-    .poster-frame {
-      border: 8px double var(--gold);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 50% 10%, rgba(254,240,138,.45), transparent 50%),
-        linear-gradient(180deg, #e8f5e9 0%, #fdf8ec 55%, #e3f1e5 100%);
-      padding: 20px 12px 26px;
-      overflow-x: auto;
-    }
-    .banner {
-      max-width: 440px;
-      margin: 0 auto 18px;
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      color: #fef3c7;
-      border: 3px solid var(--gold);
-      border-radius: 999px;
-      padding: 10px 20px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 1.05rem;
-      box-shadow: 0 6px 16px rgba(0,0,0,.18);
-    }
-    .canopy {
-      min-width: 560px;
-      max-width: 820px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 220px 1fr;
-      gap: 10px;
-      align-items: center;
-      position: relative;
-    }
-    .side-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-    }
-    .center-spine {
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 10px;
-      position: relative;
-      padding: 10px 0;
-    }
-    .center-spine::before {
-      content: "";
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 14px;
-      transform: translateX(-50%);
-      background: linear-gradient(90deg, #5c3a1e, #8c5a2b, #5c3a1e);
-      border-radius: 999px;
-      z-index: 0;
-    }
-    .medallion {
-      position: relative;
-      z-index: 1;
-      background: linear-gradient(145deg, #fffbeb, #fde68a);
-      color: var(--green-dark);
-      border: 3px solid var(--gold-dark);
-      border-radius: 999px;
-      padding: 8px 16px;
-      min-width: 150px;
-      text-align: center;
-      font-weight: 800;
-      box-shadow: 0 4px 10px rgba(140,98,17,.22);
-      cursor: pointer;
-    }
-    .branch-leaf {
-      background: linear-gradient(135deg, #1b5e38, #38a169);
-      color: #fff;
-      border: 2px solid #bbf7d0;
-      border-radius: 999px 14px 999px 14px;
-      padding: 7px 14px;
-      font-weight: 700;
-      font-size: .88rem;
-      box-shadow: 0 4px 10px rgba(27,94,56,.2);
-      cursor: pointer;
-    }
-    .root-base {
-      max-width: 300px;
-      margin: 10px auto 0;
-      background: linear-gradient(180deg, #7a5434, #4b3523);
-      color: #fef3c7;
-      border: 3px solid var(--gold);
-      border-radius: 16px 16px 34px 34px;
-      padding: 12px 18px;
-      text-align: center;
-      font-weight: 900;
-    }
+  .cert-box {
+    display: none; margin-top: 14px; background: linear-gradient(135deg, #fffdf7, #f4f9f5);
+    border: 3px double var(--gold); border-radius: 16px; padding: 18px; text-align: center;
+  }
+  .cert-box.show { display: block; }
+  .cert-title { font-size: 18px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+  .cert-name-input { width: 100%; max-width: 260px; padding: 9px 12px; border: 1.5px solid #d5c3a6; border-radius: 10px; text-align: center; font-weight: 700; margin: 8px 0; }
 
-    .detail-bar {
-      margin-top: 12px;
-      background: #f1faf4;
-      border: 1px solid #b7dec3;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-  </style>
+  .form-input { width: 100%; padding: 10px 12px; border: 1.5px solid #b7d1c1; border-radius: 10px; font-size: 13.5px; margin-bottom: 8px; background: #fff; }
+  .install-btn { width: 100%; padding: 12px 14px; border: none; border-radius: 12px; background: var(--green-dark); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
+  .install-status { font-size: 12.5px; color: var(--green-dark); background: var(--green-soft); border: 1px solid #b7d7c3; border-radius: 10px; padding: 10px 12px; line-height: 1.6; }
+
+  .search-results { display: none; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .search-results.active { display: flex; }
+  .result-item { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .result-main { flex: 1; cursor: pointer; }
+  .result-title { font-weight: 800; color: var(--green-dark); font-size: 15px; }
+  .result-path { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .result-speak { border: none; background: var(--green-soft); color: var(--green-dark); padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+  .credit-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--green-soft); border: 1px solid #b7d7c3; color: var(--green-dark); font-size: 13px; text-align: center; font-weight: 700; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff;
+    border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; padding: 8px 2px 10px;
+  }
+  .nav-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer; }
+  .nav-btn.active { background: var(--green-soft); color: var(--green-dark); }
+
+  @media print {
+    .app-header, .bottom-nav, .poster-toolbar, .quick-branches, .splash-overlay { display: none !important; }
+    .tab-view { display: none !important; }
+    #tab-poster { display: block !important; }
+    .poster-viewport { max-height: none; border: none; overflow: visible; padding: 0; }
+    body { padding-bottom: 0; background: #fff; }
+  }
+</style>
 </head>
 <body>
-  <header>
+
+  <div class="splash-overlay" id="splashOverlay" style="display: none; pointer-events: none;">
+    <div class="splash-card">
+      <div class="splash-emblem">🌳</div>
+      <div class="splash-title">مرحبا بكم داخل شجرة عائلة السهامات بالمراشدة</div>
+      <div class="splash-sub">اختر صوت النطق المفضل (رجل أو سيدة) ثم اضغط للدخول وتشغيل الموسيقى والرسالة الترحيبية</div>
+      <div class="voice-pick-row">
+        <button class="voice-pick-btn active" id="splashMaleBtn" type="button" onclick="setVoiceGender('male')">👨 صوت رجل</button>
+        <button class="voice-pick-btn" id="splashFemaleBtn" type="button" onclick="setVoiceGender('female')">👩 صوت سيدة</button>
+      </div>
+      <button class="splash-btn" type="button" onclick="enterApp()">دخول الشجرة وتشغيل الصوت</button>
+      <div class="splash-credit">إعداد وإنشاء وتصميم: Moustafa Embaby</div>
+    </div>
+  </div>
+
+  <header class="app-header">
     <div class="header-top">
       <div>
-        <h1>شجرة عائلة السهامات — المراشدة</h1>
-        <div class="sub">نسخة تفاعلية بأسلوب شجرة الأنبياء والمرسلين</div>
+        <div class="app-title">🌳 شجرة عائلة السهامات</div>
+        <div class="app-sub">مرحبا بكم داخل شجرة عائلة السهامات بالمراشدة</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <select id="voiceGender">
-          <option value="male">صوت راوٍ (رجل)</option>
-          <option value="female">صوت راوية (سيدة)</option>
-        </select>
-        <button class="btn-light" id="enterBtn">دخول الشجرة وتشغيل الصوت</button>
+      <div class="header-actions">
+        <button class="icon-btn" id="voiceGenderBtn" type="button" onclick="toggleVoiceGender()">👨 رجل</button>
+        <button class="icon-btn" id="musicBtn" type="button" onclick="toggleMusic()">🎵 موسيقى</button>
+        <button class="icon-btn dl" type="button" onclick="downloadHtmlFile()">⬇️ تحميل</button>
       </div>
     </div>
-    <nav>
-      <button class="tab active" data-tab="tab-overview">الخانة 1: نظرة عامة</button>
-      <button class="tab" data-tab="tab-tree">الخانة 2: الشجرة الخضراء</button>
-      <button class="tab" data-tab="tab-games">الخانة 3: اختبارات وألعاب</button>
-      <button class="tab" data-tab="tab-prophets">الخانة 4: شجرة السهامات المصوّرة</button>
-    </nav>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ابحث بالاسم الكامل (مثال: محمد حسن عبدالرحمن)...">
+    </div>
   </header>
 
-  <main>
-    <section id="tab-overview" class="panel active">
-      <div class="card">
-        <h2>نبذة عن النسب</h2>
-        <p>يبدأ التسلسل من <strong>سهيم الأكبر</strong> ← <strong>حسن</strong> ← <strong>موسى</strong> ← <strong>عربي (أبو سلامة)</strong>، مع إتاحة استعراض الفروع والأجيال في الخانة الثانية والخانة الرابعة.</p>
-        <button class="btn-light" style="border:1px solid var(--gold)" onclick="switchTab('tab-prophets')">فتح الخانة 4 المصوّرة</button>
+  <main class="container"><div style="background: rgb(255, 248, 225); color: rgb(78, 52, 46); border: 1.5px solid rgb(240, 195, 109); border-radius: 14px; padding: 12px; margin: 10px 12px 0px; font-size: 12.5px; font-weight: 700; line-height: 1.6;">
+      <div style="margin-bottom:8px;">⚠️ عارض واتساب يمنع الصوت والتقليب أحياناً وقد يفتح على آخر شاشة. للفتح الكامل بالصوت والتقليب:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="openInChromeIntent()" style="flex:1;min-width:140px;background:#163829;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;">🌐 فتح في Chrome</button>
+        <button type="button" onclick="downloadHtmlFile()" style="flex:1;min-width:140px;background:#266147;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;">⬇️ حفظ الملف</button>
       </div>
-    </section>
-
-    <section id="tab-tree" class="panel">
-      <div class="card">
-        <div class="toolbar">
-          <input id="searchInput" type="search" placeholder="ابحث عن اسم لتظليله..." />
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="zoomInBtn">تكبير +</button>
-            <button id="zoomOutBtn">تصغير -</button>
-            <button id="resetZoomBtn">حجم طبيعي</button>
-          </div>
-        </div>
-        <div class="forest-stage">
-          <div class="forest-scaler">
-            <div class="up-tree" id="treeRoot"></div>
-            <div class="trunk" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-games" class="panel">
-      <div class="card">
-        <h3>اختبار سريع في التسلسل</h3>
-        <p id="qText"></p>
-        <div id="qOpts" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-        <div id="qMsg" style="margin-top:10px;font-weight:700;color:var(--green-dark);"></div>
-        <button class="btn-light" style="margin-top:10px;border:1px solid var(--gold)" id="nextQ">سؤال جديد</button>
-      </div>
-    </section>
-
-    <section id="tab-prophets" class="panel">
-      <div class="card">
-        <div class="poster-frame">
-          <div class="banner">شجرة عائلة السهامات — المراشدة</div>
-          <div class="canopy">
-            <div class="side-col" id="leftBranches"></div>
-            <div class="center-spine" id="centerSpine"></div>
-            <div class="side-col" id="rightBranches"></div>
-          </div>
-          <div class="root-base" id="rootBase">جذر الشجرة: سهيم الأكبر</div>
-        </div>
-      </div>
-    </section>
-
-    <div class="detail-bar">
-      <div>
-        <strong id="selName">سهيم الأكبر</strong>
-        <div class="sub" id="selInfo" style="color:#365340">اضغط على أي اسم للنطق والاستعراض</div>
-      </div>
-      <button id="speakBtn" style="background:var(--green);color:#fff;border:none;font-weight:700;">نطق الاسم</button>
     </div>
+    <div class="search-results" id="searchResults"></div>
+
+    <!-- Tab 1: Accordion Tree -->
+    <section class="tab-view active" id="tab-tree" style="display: block !important;">
+      <div class="quick-branches">
+        <button class="quick-chip" type="button" onclick="collapseToRoot()">البداية من سهيم الأكبر</button>
+        <button class="quick-chip" type="button" onclick="focusBranch('mohamed_imbabi')">فرع محمد</button>
+        <button class="quick-chip" type="button" onclick="focusBranch('abdulrahman_salama')">فرع عبدالرحمن</button>
+        <button class="quick-chip" type="button" onclick="focusBranch('ahmed_salama')">فرع أحمد</button>
+        <button class="quick-chip" type="button" onclick="focusBranch('hassan_mousa')">فرع حسن</button>
+      </div>
+      <ul class="tree" id="treeRoot"><li class="node-item" id="li-sehim_akbar"><div class="node-card root"><div class="node-head"><div class="node-left"><span class="badge-btn">−</span><span class="node-name">سهيم الأكبر</span><span class="node-role">(الجد المؤسس)</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap open"><ul><li class="node-item" id="li-hassan_sehim"><div class="node-card trunk"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">حسن</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-mousa_hassan"><div class="node-card trunk"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">موسى</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-hassan_mousa"><div class="node-card gold"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">حسن</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-ahmed_hassan_mousa"><div class="node-card sub"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">أحمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: مبروك • محمد</div></div></div></li></ul></div></li><li class="node-item" id="li-salama_mousa"><div class="node-card root"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">سلامة</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-ahmed_salama"><div class="node-card trunk"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">أحمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-orabi_ahmed_salama"><div class="node-card sub"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">عرابي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-salama_orabi"><div class="node-card sub"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">سلامة</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-ali_salama"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">علي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • أحمد • سيد • محسن • عمر</div><div class="chip daughters">البنات: أخت بنت • فاطمة • زعمانة • سحر</div></div></div></li><li class="node-item" id="li-ahmed_salama_orabi"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">أحمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمود</div><div class="chip daughters">البنات: حنان • عجيبة</div></div></div></li><li class="node-item" id="li-mohamed_salama_orabi"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: سلامة • أسامة</div><div class="chip daughters">البنات: أختين بنات • عفاف • هيبات</div></div></div></li></ul></div></li></ul></div></li></ul></div></li><li class="node-item" id="li-three_daughters_salama"><div class="node-card dashed"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">ثلاث بنات</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div></li><li class="node-item" id="li-abdulrahman_salama"><div class="node-card trunk"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">عبدالرحمن</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-abdulfattah_abdulrahman"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">عبدالفتاح</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: ماهر • حمام • ممدوح • بركات • محمد</div><div class="chip daughters">البنات: إنعام • نعيمة • بهجة</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-maher_abdulfattah"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">ماهر</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: أحمد</div><div class="chip daughters">البنات: سعاد</div></div></div></li><li class="node-item" id="li-hammam_abdulfattah"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">حمام</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • عبدالفتاح</div><div class="chip daughters">البنات: أسماء • دعاء • زهراء • ضحى</div></div></div></li><li class="node-item" id="li-mamdouh_abdulfattah"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">ممدوح</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: باسم • أحمد</div><div class="chip daughters">البنات: بسمة</div></div></div></li><li class="node-item" id="li-barakat_abdulfattah"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">بركات</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: خالد • طه • محمد</div><div class="chip daughters">البنات: رحمة</div></div></div></li><li class="node-item" id="li-mohamed_abdulfattah"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip daughters">البنات: مروة • سلوى • رندا • ياسمين • إيناس</div></div></div></li></ul></div></li><li class="node-item" id="li-hassan_abdulrahman"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">حسن</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • سعيد • محمود • علي • مسعد</div><div class="chip daughters">البنات: عنة • حجازية</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-mohamed_hassan"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: علاء</div><div class="chip daughters">البنات: أسماء • شيماء • مها • إيناس • إيمان</div></div></div></li><li class="node-item" id="li-saeed_hassan"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">سعيد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • عبدالمنعم</div><div class="chip daughters">البنات: إيمان • نعمة • راوية</div></div></div></li><li class="node-item" id="li-ali_hassan"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">علي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: مبارك • محمد</div><div class="chip daughters">البنات: ابتسام • أميرة • فاطمة • وردة</div></div></div></li><li class="node-item" id="li-mahmoud_hassan"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمود</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • أحمد • عبدالرحمن</div><div class="chip daughters">البنات: سهام • سامية • نورا • هناء • تيسير</div></div></div></li><li class="node-item" id="li-mesaad_hassan"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">مسعد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: أحمد • علاء</div><div class="chip daughters">البنات: سحر</div></div></div></li></ul></div></li><li class="node-item" id="li-mousa_abdulrahman"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">موسى</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: علي • يحيى</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-ali_mousa"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">علي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip daughters">البنات: زينب • فواكه</div></div></div></li><li class="node-item" id="li-yahya_mousa"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">يحيى</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: صلاح</div><div class="chip daughters">البنات: صباح</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-salah_yahya"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">صلاح</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: وليد • يحيى</div><div class="chip daughters">البنات: فاطمة • نورهان • رشا</div></div></div></li></ul></div></li></ul></div></li></ul></div></li><li class="node-item" id="li-imbabi_salama"><div class="node-card trunk"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">إمبابي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-wanisa"><div class="node-card sub"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">ونيسة</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div></li><li class="node-item" id="li-mohamed_imbabi"><div class="node-card root"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">محمد</span><span class="node-role">(سهمية)</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-abu_al_majd"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">أبو المجد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: شورى • النجار</div><div class="chip daughters">البنات: مايزة • فوزية • روضة • سميحة • هنتوكة</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-shoura_abu_al_majd"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">شورى</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: أحمد • ماجد • مدان</div><div class="chip daughters">البنات: سحر</div></div></div></li><li class="node-item" id="li-al_najjar_abu_al_majd"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">النجار</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: حسام</div><div class="chip daughters">البنات: دينا • جهاد • دنيا</div></div></div></li></ul></div></li><li class="node-item" id="li-abu_al_wafa"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">أبو الوفا</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: رفعت • محمد</div><div class="chip daughters">البنات: فاطمة • هيبات</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-refaat_abu_al_wafa"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">رفعت</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد</div><div class="chip daughters">البنات: هدى • سمر • عزة • هناء</div></div></div></li><li class="node-item" id="li-mohamed_abu_al_wafa"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: أحمد • محمود • حسين</div><div class="chip daughters">البنات: فاطمة • إيمان</div></div></div></li></ul></div></li><li class="node-item" id="li-suhaym"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">سهيم</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • سعيد</div><div class="chip daughters">البنات: زينب • مسعدة</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-mohamed_suhaym"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: عمر • خالد</div><div class="chip daughters">البنات: فاطمة • سارة • إيمان • هند • مروة • نورهان</div></div></div></li><li class="node-item" id="li-saeed_suhaym"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">سعيد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: علي • محمد • أحمد</div><div class="chip daughters">البنات: شيماء • عبير</div></div></div></li></ul></div></li><li class="node-item" id="li-ahmed_mohamed_imbabi"><div class="node-card branch"><div class="node-head"><div class="node-left"><span class="badge-btn">+</span><span class="node-name">أحمد</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: فوزي • محمود • أبو بكر</div><div class="chip daughters">البنات: أحلام • نوال</div></div></div><div class="children-wrap"><ul><li class="node-item" id="li-fawzy_ahmed"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">فوزي</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد • أحمد</div><div class="chip daughters">البنات: عزة • نورا • دعاء</div></div></div></li><li class="node-item" id="li-mahmoud_ahmed"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">محمود</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: مصطفى</div><div class="chip daughters">البنات: آية • إسراء</div></div></div></li><li class="node-item" id="li-abubakr_ahmed"><div class="node-card card"><div class="node-head"><div class="node-left"><span class="badge-btn">•</span><span class="node-name">أبوبكر</span></div><div class="btn-group"><button class="mini-btn">🔊</button><button class="mini-btn">تسلسلي</button></div></div><div class="chips"><div class="chip sons">الأبناء: محمد</div><div class="chip daughters">البنات: أسماء • لمياء • مريم • شيماء • حسناء</div></div></div></li></ul></div></li></ul></div></li></ul></div></li></ul></div></li></ul></div></li></ul></div></li></ul></div></li></ul>
+    </section>
+
+    <!-- Tab 2: Full High-Quality Vector Chart -->
+    <section class="tab-view" id="tab-poster" style="display: none !important;">
+      <div class="card-panel">
+        <h2>🖼️ الشجرة الكاملة (عرض المصدر بجودة عالية)</h2>
+        <p>مخطط كامل ومفتوح لجميع الفروع والأجيال مع تكبير/تصغير وطباعة أو حفظ PDF.</p>
+        <div class="poster-toolbar">
+          <div style="display:flex;gap:6px;">
+            <button class="quick-chip" type="button" onclick="zoomPoster(0.15)">➕ تكبير</button>
+            <button class="quick-chip" type="button" onclick="zoomPoster(-0.15)">➖ تصغير</button>
+            <button class="quick-chip" type="button" onclick="resetPosterZoom()">100%</button>
+          </div>
+          <button class="quick-chip" style="background:var(--green-dark);color:#fff;border-color:var(--green-dark);" type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        </div>
+        <div class="poster-viewport">
+          <div class="org-chart-inner" id="orgChartInner">
+            <div class="org-chart-title">🌳 شجرة عائلة السهامات بالمراشدة — من سهيم الأكبر</div>
+            <div id="fullPosterRoot"><ul class="org-ul root-ul"><li class="org-li"><div class="org-box root"><div class="org-name">سهيم الأكبر (الجد المؤسس)</div></div><ul class="org-ul"><li class="org-li"><div class="org-box trunk"><div class="org-name">حسن</div></div><ul class="org-ul"><li class="org-li"><div class="org-box trunk"><div class="org-name">موسى</div></div><ul class="org-ul"><li class="org-li"><div class="org-box gold"><div class="org-name">حسن</div></div><ul class="org-ul"><li class="org-li"><div class="org-box sub"><div class="org-name">أحمد</div><div class="org-sub">الأبناء: مبروك، محمد</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box root"><div class="org-name">سلامة</div></div><ul class="org-ul"><li class="org-li"><div class="org-box trunk"><div class="org-name">أحمد</div></div><ul class="org-ul"><li class="org-li"><div class="org-box sub"><div class="org-name">عرابي</div></div><ul class="org-ul"><li class="org-li"><div class="org-box sub"><div class="org-name">سلامة</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">علي</div><div class="org-sub">الأبناء: محمد، أحمد، سيد، محسن، عمر | البنات: أخت بنت، فاطمة، زعمانة، سحر</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">أحمد</div><div class="org-sub">الأبناء: محمود | البنات: حنان، عجيبة</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمد</div><div class="org-sub">الأبناء: سلامة، أسامة | البنات: أختين بنات، عفاف، هيبات</div></div></li></ul></li></ul></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box dashed"><div class="org-name">ثلاث بنات</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box trunk"><div class="org-name">عبدالرحمن</div></div><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">عبدالفتاح</div><div class="org-sub">الأبناء: ماهر، حمام، ممدوح، بركات، محمد | البنات: إنعام، نعيمة، بهجة</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">ماهر</div><div class="org-sub">الأبناء: أحمد | البنات: سعاد</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">حمام</div><div class="org-sub">الأبناء: محمد، عبدالفتاح | البنات: أسماء، دعاء، زهراء، ضحى</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">ممدوح</div><div class="org-sub">الأبناء: باسم، أحمد | البنات: بسمة</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">بركات</div><div class="org-sub">الأبناء: خالد، طه، محمد | البنات: رحمة</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمد</div><div class="org-sub">البنات: مروة، سلوى، رندا، ياسمين، إيناس</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">حسن</div><div class="org-sub">الأبناء: محمد، سعيد، محمود، علي، مسعد | البنات: عنة، حجازية</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمد</div><div class="org-sub">الأبناء: علاء | البنات: أسماء، شيماء، مها، إيناس، إيمان</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">سعيد</div><div class="org-sub">الأبناء: محمد، عبدالمنعم | البنات: إيمان، نعمة، راوية</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">علي</div><div class="org-sub">الأبناء: مبارك، محمد | البنات: ابتسام، أميرة، فاطمة، وردة</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمود</div><div class="org-sub">الأبناء: محمد، أحمد، عبدالرحمن | البنات: سهام، سامية، نورا، هناء، تيسير</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">مسعد</div><div class="org-sub">الأبناء: أحمد، علاء | البنات: سحر</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">موسى</div><div class="org-sub">الأبناء: علي، يحيى</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">علي</div><div class="org-sub">البنات: زينب، فواكه</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">يحيى</div><div class="org-sub">الأبناء: صلاح | البنات: صباح</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">صلاح</div><div class="org-sub">الأبناء: وليد، يحيى | البنات: فاطمة، نورهان، رشا</div></div></li></ul></li></ul></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box trunk"><div class="org-name">إمبابي</div></div><ul class="org-ul"><li class="org-li"><div class="org-box sub"><div class="org-name">ونيسة</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box root"><div class="org-name">محمد (سهمية)</div></div><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">أبو المجد</div><div class="org-sub">الأبناء: شورى، النجار | البنات: مايزة، فوزية، روضة، سميحة، هنتوكة</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">شورى</div><div class="org-sub">الأبناء: أحمد، ماجد، مدان | البنات: سحر</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">النجار</div><div class="org-sub">الأبناء: حسام | البنات: دينا، جهاد، دنيا</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">أبو الوفا</div><div class="org-sub">الأبناء: رفعت، محمد | البنات: فاطمة، هيبات</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">رفعت</div><div class="org-sub">الأبناء: محمد | البنات: هدى، سمر، عزة، هناء</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمد</div><div class="org-sub">الأبناء: أحمد، محمود، حسين | البنات: فاطمة، إيمان</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">سهيم</div><div class="org-sub">الأبناء: محمد، سعيد | البنات: زينب، مسعدة</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمد</div><div class="org-sub">الأبناء: عمر، خالد | البنات: فاطمة، سارة، إيمان، هند، مروة، نورهان</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">سعيد</div><div class="org-sub">الأبناء: علي، محمد، أحمد | البنات: شيماء، عبير</div></div></li></ul></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box branch"><div class="org-name">أحمد</div><div class="org-sub">الأبناء: فوزي، محمود، أبو بكر | البنات: أحلام، نوال</div></div><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">فوزي</div><div class="org-sub">الأبناء: محمد، أحمد | البنات: عزة، نورا، دعاء</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">محمود</div><div class="org-sub">الأبناء: مصطفى | البنات: آية، إسراء</div></div></li></ul><ul class="org-ul"><li class="org-li"><div class="org-box card"><div class="org-name">أبوبكر</div><div class="org-sub">الأبناء: محمد | البنات: أسماء، لمياء، مريم، شيماء، حسناء</div></div></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Lineage Finder -->
+    <section class="tab-view" id="tab-lineage" style="display: none !important;">
+      <div class="card-panel">
+        <h2>🧭 اعرف تسلسلك العائلي</h2>
+        <p>اختر الاسم لعرض تسلسله صعوداً حتى سهيم الأكبر والنطق بدون كلمة بن.</p>
+        <div class="finder-row">
+          <select class="person-select" id="personSelect"><option value="0">سهيم الأكبر</option><option value="1">حسن</option><option value="2">موسى</option><option value="3">حسن</option><option value="4">أحمد</option><option value="5">مبروك</option><option value="6">محمد</option><option value="7">سلامة</option><option value="8">أحمد</option><option value="9">عرابي</option><option value="10">سلامة</option><option value="11">علي</option><option value="12">محمد</option><option value="13">أحمد</option><option value="14">سيد</option><option value="15">محسن</option><option value="16">عمر</option><option value="17">أخت بنت</option><option value="18">فاطمة</option><option value="19">زعمانة</option><option value="20">سحر</option><option value="21">أحمد</option><option value="22">محمود</option><option value="23">حنان</option><option value="24">عجيبة</option><option value="25">محمد</option><option value="26">سلامة</option><option value="27">أسامة</option><option value="28">أختين بنات</option><option value="29">عفاف</option><option value="30">هيبات</option><option value="31">ثلاث بنات</option><option value="32">عبدالرحمن</option><option value="33">عبدالفتاح</option><option value="34">ماهر</option><option value="35">حمام</option><option value="36">ممدوح</option><option value="37">بركات</option><option value="38">محمد</option><option value="39">إنعام</option><option value="40">نعيمة</option><option value="41">بهجة</option><option value="42">ماهر</option><option value="43">أحمد</option><option value="44">سعاد</option><option value="45">حمام</option><option value="46">محمد</option><option value="47">عبدالفتاح</option><option value="48">أسماء</option><option value="49">دعاء</option><option value="50">زهراء</option><option value="51">ضحى</option><option value="52">ممدوح</option><option value="53">باسم</option><option value="54">أحمد</option><option value="55">بسمة</option><option value="56">بركات</option><option value="57">خالد</option><option value="58">طه</option><option value="59">محمد</option><option value="60">رحمة</option><option value="61">محمد</option><option value="62">مروة</option><option value="63">سلوى</option><option value="64">رندا</option><option value="65">ياسمين</option><option value="66">إيناس</option><option value="67">حسن</option><option value="68">محمد</option><option value="69">سعيد</option><option value="70">محمود</option><option value="71">علي</option><option value="72">مسعد</option><option value="73">عنة</option><option value="74">حجازية</option><option value="75">محمد</option><option value="76">علاء</option><option value="77">أسماء</option><option value="78">شيماء</option><option value="79">مها</option><option value="80">إيناس</option><option value="81">إيمان</option><option value="82">سعيد</option><option value="83">محمد</option><option value="84">عبدالمنعم</option><option value="85">إيمان</option><option value="86">نعمة</option><option value="87">راوية</option><option value="88">علي</option><option value="89">مبارك</option><option value="90">محمد</option><option value="91">ابتسام</option><option value="92">أميرة</option><option value="93">فاطمة</option><option value="94">وردة</option><option value="95">محمود</option><option value="96">محمد</option><option value="97">أحمد</option><option value="98">عبدالرحمن</option><option value="99">سهام</option><option value="100">سامية</option><option value="101">نورا</option><option value="102">هناء</option><option value="103">تيسير</option><option value="104">مسعد</option><option value="105">أحمد</option><option value="106">علاء</option><option value="107">سحر</option><option value="108">موسى</option><option value="109">علي</option><option value="110">يحيى</option><option value="111">علي</option><option value="112">زينب</option><option value="113">فواكه</option><option value="114">يحيى</option><option value="115">صلاح</option><option value="116">صباح</option><option value="117">صلاح</option><option value="118">وليد</option><option value="119">يحيى</option><option value="120">فاطمة</option><option value="121">نورهان</option><option value="122">رشا</option><option value="123">إمبابي</option><option value="124">ونيسة</option><option value="125">محمد</option><option value="126">أبو المجد</option><option value="127">شورى</option><option value="128">النجار</option><option value="129">مايزة</option><option value="130">فوزية</option><option value="131">روضة</option><option value="132">سميحة</option><option value="133">هنتوكة</option><option value="134">شورى</option><option value="135">أحمد</option><option value="136">ماجد</option><option value="137">مدان</option><option value="138">سحر</option><option value="139">النجار</option><option value="140">حسام</option><option value="141">دينا</option><option value="142">جهاد</option><option value="143">دنيا</option><option value="144">أبو الوفا</option><option value="145">رفعت</option><option value="146">محمد</option><option value="147">فاطمة</option><option value="148">هيبات</option><option value="149">رفعت</option><option value="150">محمد</option><option value="151">هدى</option><option value="152">سمر</option><option value="153">عزة</option><option value="154">هناء</option><option value="155">محمد</option><option value="156">أحمد</option><option value="157">محمود</option><option value="158">حسين</option><option value="159">فاطمة</option><option value="160">إيمان</option><option value="161">سهيم</option><option value="162">محمد</option><option value="163">سعيد</option><option value="164">زينب</option><option value="165">مسعدة</option><option value="166">محمد</option><option value="167">عمر</option><option value="168">خالد</option><option value="169">فاطمة</option><option value="170">سارة</option><option value="171">إيمان</option><option value="172">هند</option><option value="173">مروة</option><option value="174">نورهان</option><option value="175">سعيد</option><option value="176">علي</option><option value="177">محمد</option><option value="178">أحمد</option><option value="179">شيماء</option><option value="180">عبير</option><option value="181">أحمد</option><option value="182">فوزي</option><option value="183">محمود</option><option value="184">أبو بكر</option><option value="185">أحلام</option><option value="186">نوال</option><option value="187">فوزي</option><option value="188">محمد</option><option value="189">أحمد</option><option value="190">عزة</option><option value="191">نورا</option><option value="192">دعاء</option><option value="193">محمود</option><option value="194">مصطفى</option><option value="195">آية</option><option value="196">إسراء</option><option value="197">أبوبكر</option><option value="198">محمد</option><option value="199">أسماء</option><option value="200">لمياء</option><option value="201">مريم</option><option value="202">شيماء</option><option value="203">حسناء</option></select>
+          <button class="speak-primary" type="button" onclick="speakSelectedLineage()">🔊 نطق</button>
+        </div>
+        <div class="chain-list" id="chainList"><div class="chain-step"><span class="step-num">1</span><span>سهيم الأكبر</span></div></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Interactive Kids Game + Certificate -->
+    <section class="tab-view" id="tab-game" style="display: none !important;">
+      <div class="card-panel">
+        <h2>🎮 لعبة تسلسل الأحفاد</h2>
+        <p>تحدٍ ممتع بصوت ومؤثرات لحفظ التسلسل صعوداً حتى <strong>سهيم الأكبر</strong>.</p>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeOrderBtn" type="button" onclick="setGameMode('order')">رتب التسلسل</button>
+          <button class="mode-btn" id="modeMcqBtn" type="button" onclick="setGameMode('mcq')">من الجد التالي؟</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="gameProgressBar" style="width: 0%;"></div></div>
+        <div class="game-meta">
+          <span class="game-pill" id="gameScore">النقاط: 0</span>
+          <span class="game-pill" id="gameStreak">السلسلة: 0</span>
+          <span class="game-pill" id="gameLevel">المستوى: 1</span>
+          <button class="icon-btn" style="color:var(--green-dark);background:var(--green-soft);border-color:#b7d7c3;" type="button" onclick="speakGameTarget()">🔊 نطق</button>
+        </div>
+        <div class="game-target">
+          <div class="game-target-name" id="gameTargetName">تسلسل: مسعدة</div>
+          <div class="game-target-hint" id="gameTargetHint">رتب الأسماء من الحفيد صعوداً حتى سهيم الأكبر (8 أسماء)</div>
+        </div>
+        <div class="game-picked" id="gamePicked"><span style="color:var(--muted);font-size:12.5px;">اضغط على الأسماء بالترتيب الصحيح...</span></div>
+        <div class="game-options" id="gameOptions"><button type="button" class="game-opt">محمد</button><button type="button" class="game-opt">سهيم الأكبر</button><button type="button" class="game-opt">سهيم</button><button type="button" class="game-opt">حسن</button><button type="button" class="game-opt">مسعدة</button><button type="button" class="game-opt">إمبابي</button><button type="button" class="game-opt">سلامة</button><button type="button" class="game-opt">موسى</button></div>
+        <div class="game-actions">
+          <button class="game-btn soft" id="undoBtn" type="button" onclick="undoGamePick()">↩️ تراجع</button>
+          <button class="game-btn soft" type="button" onclick="useGameHint()">💡 تلميح</button>
+          <button class="game-btn primary" id="checkBtn" type="button" onclick="checkGameOrder()">✅ تحقق</button>
+          <button class="game-btn soft" type="button" onclick="startNewGameRound()">🔄 جولة جديدة</button>
+        </div>
+        <div class="game-feedback" id="gameFeedback"></div>
+
+        <!-- Certificate unlocked at Level 3 (or anytime via preview) -->
+        <div class="cert-box" id="certBox">
+          <div class="cert-title">🏆 شهادة حافظ تسلسل عائلة السهامات</div>
+          <p style="font-size:12.5px;color:var(--text);">تشهد شجرة عائلة السهامات بالمراشدة بأن البطل/ة:</p>
+          <input class="cert-name-input" id="certNameInput" placeholder="اكتب اسم الطفل هنا">
+          <p style="font-size:12px;color:var(--muted);">أتقن حفظ تسلسل أجداده صعوداً حتى سهيم الأكبر</p>
+          <button class="game-btn primary" style="margin-top:8px;" type="button" onclick="window.print()">🖨️ طباعة الشهادة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Family Stats, Top Names & WhatsApp Update Request -->
+    <section class="tab-view" id="tab-stats" style="display: none !important;">
+      <div class="card-panel">
+        <h2>📊 إحصائيات شجرة السهامات</h2>
+        <div class="stats-grid" id="statsGrid">
+  <div class="stat-tile"><div class="stat-num">204</div><div class="stat-lbl">إجمالي الأفراد</div></div>
+  <div class="stat-tile"><div class="stat-num">46</div><div class="stat-lbl">عدد الفروع</div></div>
+  <div class="stat-tile"><div class="stat-num">8</div><div class="stat-lbl">عدد الأجيال</div></div>
+  <div class="stat-tile"><div class="stat-num">69</div><div class="stat-lbl">أبناء مسجلون</div></div>
+  <div class="stat-tile"><div class="stat-num">89</div><div class="stat-lbl">بنات مسجلات</div></div>
+</div>
+        <p style="font-weight:700;color:var(--green-dark);margin-bottom:6px;">أكثر الأسماء تكراراً بين الأجيال:</p>
+        <div class="top-names-wrap" id="topNamesWrap"><span class="name-badge">محمد (21)</span><span class="name-badge">أحمد (13)</span><span class="name-badge">علي (6)</span><span class="name-badge">فاطمة (6)</span><span class="name-badge">محمود (6)</span><span class="name-badge">سعيد (4)</span><span class="name-badge">إيمان (4)</span><span class="name-badge">حسن (3)</span></div>
+      </div>
+      <div class="card-panel">
+        <h2>📜 نبذة عن المراشدة وعائلة السهامات</h2>
+        <p>تعود تسمية قرية <strong>المراشدة</strong> بمركز الوقف في محافظة قنا إلى <strong>شيخ العرب مرشد بن محمد بن مطاوع القصاصي</strong>، وتمتد جذور العائلة من الجد المؤسس <strong>سهيم الأكبر</strong> مروراً بحسن وموسى وسلامة وإمبابي ومحمد، مع توثيق الفروع والأجيال صعوداً بدون كلمة «بن» لسهولة الحفظ والنطق للأبناء والأحفاد.</p>
+      </div>
+      <div class="card-panel">
+        <h2>✍️ طلب إضافة مولود أو تصحيح اسم (عبر واتساب)</h2>
+        <input class="form-input" id="reqName" placeholder="الاسم المراد إضافته أو تصحيحه">
+        <input class="form-input" id="reqBranch" placeholder="الفرع / اسم الوالد والجد">
+        <input class="form-input" id="reqNote" placeholder="ملاحظة (مولود جديد / تعديل إملائي)">
+        <button class="install-btn" style="background:#25D366;" type="button" onclick="sendWhatsAppUpdate()">📲 إرسال الطلب عبر واتساب</button>
+        <button class="install-btn" type="button" onclick="downloadHtmlFile()">⬇️ تحميل ملف شجرة عائلة السهامات.html</button>
+        <div class="install-status" id="statsStatus">يمكنك إرسال أي تحديث مباشرة أو تحميل نسخة محدثة من الملف.</div>
+      </div>
+    </section>
+
+    <div class="credit-box">© حقوق الإعداد والإنشاء والتصميم: <strong>Moustafa Embaby</strong></div>
   </main>
 
-  <script>
-    const TREE_DATA = {
-      name: "سهيم الأكبر",
-      gen: "الجذر — الجيل 1",
-      children: [
-        {
-          name: "حسن",
-          gen: "الجيل 2",
-          children: [
-            {
-              name: "موسى",
-              gen: "الجيل 3",
-              children: [
-                { name: "عربي (أبو سلامة)", gen: "الجيل 4", children: [] },
-                { name: "سلامة", gen: "الجيل 4", children: [] },
-                { name: "حسن", gen: "الجيل 4", children: [] }
-              ]
-            }
-          ]
-        },
-        {
-          name: "أحمد ماهر عبدالفتاح عبدالرحمن",
-          gen: "فرع مضاف",
-          children: [
-            { name: "محمد", gen: "فرع مضاف", children: [] },
-            { name: "يوسف", gen: "فرع مضاف", children: [] },
-            { name: "عائشة", gen: "فرع مضاف", children: [] },
-            { name: "مريم", gen: "فرع مضاف", children: [] }
-          ]
-        }
-      ]
-    };
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tree" type="button" onclick="switchTab('tree')">🌳 الشجرة</button>
+    <button class="nav-btn" data-tab="poster" type="button" onclick="switchTab('poster')">🖼️ كاملة</button>
+    <button class="nav-btn" data-tab="lineage" type="button" onclick="switchTab('lineage')">🧭 تسلسلي</button>
+    <button class="nav-btn" data-tab="game" type="button" onclick="switchTab('game')">🎮 لعبة</button>
+    <button class="nav-btn" data-tab="stats" type="button" onclick="switchTab('stats')">📊 نبذة</button>
+  </nav>
 
-    const SPINE_NAMES = ["سهيم الأكبر", "حسن", "موسى", "عربي (أبو سلامة)"];
-    const LEFT_BRANCHES = ["سلامة", "محمد", "عائشة"];
-    const RIGHT_BRANCHES = ["حسن", "يوسف", "مريم"];
+<script>
+const ROOT = {"id": "sehim_akbar", "name": "سهيم الأكبر", "role": "الجد المؤسس", "type": "root", "children": [{"id": "hassan_sehim", "name": "حسن", "type": "trunk", "children": [{"id": "mousa_hassan", "name": "موسى", "type": "trunk", "children": [{"id": "hassan_mousa", "name": "حسن", "type": "gold", "children": [{"id": "ahmed_hassan_mousa", "name": "أحمد", "type": "sub", "sons": ["مبروك", "محمد"]}]}, {"id": "salama_mousa", "name": "سلامة", "type": "root", "children": [{"id": "ahmed_salama", "name": "أحمد", "type": "trunk", "children": [{"id": "orabi_ahmed_salama", "name": "عرابي", "type": "sub", "children": [{"id": "salama_orabi", "name": "سلامة", "type": "sub", "children": [{"id": "ali_salama", "name": "علي", "type": "card", "sons": ["محمد", "أحمد", "سيد", "محسن", "عمر"], "daughters": ["أخت بنت", "فاطمة", "زعمانة", "سحر"]}, {"id": "ahmed_salama_orabi", "name": "أحمد", "type": "card", "sons": ["محمود"], "daughters": ["حنان", "عجيبة"]}, {"id": "mohamed_salama_orabi", "name": "محمد", "type": "card", "sons": ["سلامة", "أسامة"], "daughters": ["أختين بنات", "عفاف", "هيبات"]}]}]}]}, {"id": "three_daughters_salama", "name": "ثلاث بنات", "type": "dashed"}, {"id": "abdulrahman_salama", "name": "عبدالرحمن", "type": "trunk", "children": [{"id": "abdulfattah_abdulrahman", "name": "عبدالفتاح", "type": "branch", "sons": ["ماهر", "حمام", "ممدوح", "بركات", "محمد"], "daughters": ["إنعام", "نعيمة", "بهجة"], "children": [{"id": "maher_abdulfattah", "name": "ماهر", "type": "card", "sons": ["أحمد"], "daughters": ["سعاد"]}, {"id": "hammam_abdulfattah", "name": "حمام", "type": "card", "sons": ["محمد", "عبدالفتاح"], "daughters": ["أسماء", "دعاء", "زهراء", "ضحى"]}, {"id": "mamdouh_abdulfattah", "name": "ممدوح", "type": "card", "sons": ["باسم", "أحمد"], "daughters": ["بسمة"]}, {"id": "barakat_abdulfattah", "name": "بركات", "type": "card", "sons": ["خالد", "طه", "محمد"], "daughters": ["رحمة"]}, {"id": "mohamed_abdulfattah", "name": "محمد", "type": "card", "sons": [], "daughters": ["مروة", "سلوى", "رندا", "ياسمين", "إيناس"]}]}, {"id": "hassan_abdulrahman", "name": "حسن", "type": "branch", "sons": ["محمد", "سعيد", "محمود", "علي", "مسعد"], "daughters": ["عنة", "حجازية"], "children": [{"id": "mohamed_hassan", "name": "محمد", "type": "card", "sons": ["علاء"], "daughters": ["أسماء", "شيماء", "مها", "إيناس", "إيمان"]}, {"id": "saeed_hassan", "name": "سعيد", "type": "card", "sons": ["محمد", "عبدالمنعم"], "daughters": ["إيمان", "نعمة", "راوية"]}, {"id": "ali_hassan", "name": "علي", "type": "card", "sons": ["مبارك", "محمد"], "daughters": ["ابتسام", "أميرة", "فاطمة", "وردة"]}, {"id": "mahmoud_hassan", "name": "محمود", "type": "card", "sons": ["محمد", "أحمد", "عبدالرحمن"], "daughters": ["سهام", "سامية", "نورا", "هناء", "تيسير"]}, {"id": "mesaad_hassan", "name": "مسعد", "type": "card", "sons": ["أحمد", "علاء"], "daughters": ["سحر"]}]}, {"id": "mousa_abdulrahman", "name": "موسى", "type": "branch", "sons": ["علي", "يحيى"], "children": [{"id": "ali_mousa", "name": "علي", "type": "card", "sons": [], "daughters": ["زينب", "فواكه"]}, {"id": "yahya_mousa", "name": "يحيى", "type": "card", "sons": ["صلاح"], "daughters": ["صباح"], "children": [{"id": "salah_yahya", "name": "صلاح", "type": "card", "sons": ["وليد", "يحيى"], "daughters": ["فاطمة", "نورهان", "رشا"]}]}]}]}, {"id": "imbabi_salama", "name": "إمبابي", "type": "trunk", "children": [{"id": "wanisa", "name": "ونيسة", "type": "sub"}, {"id": "mohamed_imbabi", "name": "محمد", "role": "سهمية", "type": "root", "children": [{"id": "abu_al_majd", "name": "أبو المجد", "type": "branch", "sons": ["شورى", "النجار"], "daughters": ["مايزة", "فوزية", "روضة", "سميحة", "هنتوكة"], "children": [{"id": "shoura_abu_al_majd", "name": "شورى", "type": "card", "sons": ["أحمد", "ماجد", "مدان"], "daughters": ["سحر"]}, {"id": "al_najjar_abu_al_majd", "name": "النجار", "type": "card", "sons": ["حسام"], "daughters": ["دينا", "جهاد", "دنيا"]}]}, {"id": "abu_al_wafa", "name": "أبو الوفا", "type": "branch", "sons": ["رفعت", "محمد"], "daughters": ["فاطمة", "هيبات"], "children": [{"id": "refaat_abu_al_wafa", "name": "رفعت", "type": "card", "sons": ["محمد"], "daughters": ["هدى", "سمر", "عزة", "هناء"]}, {"id": "mohamed_abu_al_wafa", "name": "محمد", "type": "card", "sons": ["أحمد", "محمود", "حسين"], "daughters": ["فاطمة", "إيمان"]}]}, {"id": "suhaym", "name": "سهيم", "type": "branch", "sons": ["محمد", "سعيد"], "daughters": ["زينب", "مسعدة"], "children": [{"id": "mohamed_suhaym", "name": "محمد", "type": "card", "sons": ["عمر", "خالد"], "daughters": ["فاطمة", "سارة", "إيمان", "هند", "مروة", "نورهان"]}, {"id": "saeed_suhaym", "name": "سعيد", "type": "card", "sons": ["علي", "محمد", "أحمد"], "daughters": ["شيماء", "عبير"]}]}, {"id": "ahmed_mohamed_imbabi", "name": "أحمد", "type": "branch", "sons": ["فوزي", "محمود", "أبو بكر"], "daughters": ["أحلام", "نوال"], "children": [{"id": "fawzy_ahmed", "name": "فوزي", "type": "card", "sons": ["محمد", "أحمد"], "daughters": ["عزة", "نورا", "دعاء"]}, {"id": "mahmoud_ahmed", "name": "محمود", "type": "card", "sons": ["مصطفى"], "daughters": ["آية", "إسراء"]}, {"id": "abubakr_ahmed", "name": "أبوبكر", "type": "card", "sons": ["محمد"], "daughters": ["أسماء", "لمياء", "مريم", "شيماء", "حسناء"]}]}]}]}]}]}]}]};
 
-    let selected = TREE_DATA;
-    let zoom = 1;
+function normalizeAr(str) {
+  return (str || "").replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\s+/g, " ").trim().toLowerCase();
+}
+function stripDiacritics(str) { return (str || "").replace(/[\u064B-\u065F\u0670]/g, ""); }
+function dedupeChain(names) {
+  const out = [];
+  (names || []).forEach(n => { if (n && (!out.length || normalizeAr(out[out.length-1]) !== normalizeAr(n))) out.push(n); });
+  return out;
+}
 
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ar-SA";
-      u.pitch = document.getElementById("voiceGender").value === "female" ? 1.18 : 0.92;
-      window.speechSynthesis.speak(u);
+function downloadHtmlFile() {
+  try {
+    const content = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "شجرة عائلة السهامات.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (e) { alert("افتح الصفحة في Chrome لتحميل الملف."); }
+}
+
+function sendWhatsAppUpdate() {
+  const n = document.getElementById("reqName").value.trim();
+  const b = document.getElementById("reqBranch").value.trim();
+  const note = document.getElementById("reqNote").value.trim();
+  if (!n) { alert("من فضلك اكتب الاسم أولاً."); return; }
+  const msg = `طلب تحديث شجرة عائلة السهامات:%0Aالاسم: ${encodeURIComponent(n)}%0Aالفرع/الوالد: ${encodeURIComponent(b || "غير محدد")}%0Aملاحظة: ${encodeURIComponent(note || "إضافة / تصحيح")}`;
+  window.open("https://wa.me/?text=" + msg, "_blank");
+}
+
+// ===== Enhanced Music & Sound Engine (Louder & Cleaner) =====
+let audioCtx = null, musicPlaying = false, musicTimer = null;
+function ensureAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playSfx(kind) {
+  const ctx = ensureAudioCtx(); if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = kind === "win" ? [523.25, 659.25, 783.99, 1046.5] : kind === "click" ? [480] : [220, 175];
+  notes.forEach((f, i) => {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = kind === "err" ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(f, now + i * 0.08);
+    g.gain.setValueAtTime(0.0001, now + i * 0.08);
+    g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.27);
+  });
+}
+function startAmbientMusic() {
+  if (musicPlaying) return;
+  const ctx = ensureAudioCtx(); if (!ctx) return;
+  musicPlaying = true; updateMusicBtn();
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.95, ctx.currentTime);
+  master.connect(ctx.destination);
+  window.__musicMaster = master;
+  const bars = [
+    [146.83, 220, 293.66, 220],
+    [220, 277.18, 293.66, 329.63],
+    [293.66, 220, 196, 220],
+    [146.83, 196, 220, 146.83]
+  ];
+  let bar = 0;
+  const tick = () => {
+    if (!musicPlaying || !window.__musicMaster) return;
+    const speaking = ("speechSynthesis" in window) && window.speechSynthesis.speaking;
+    window.__musicMaster.gain.setTargetAtTime(speaking ? 0.30 : 0.95, ctx.currentTime, 0.2);
+    const now = ctx.currentTime;
+    bars[bar % bars.length].forEach((freq, i) => {
+      const t = now + i * 0.62;
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(0.11, t + 0.04); // Raised background volume
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+      osc.connect(env); env.connect(master);
+      osc.start(t); osc.stop(t + 1.55);
+    });
+    bar++;
+  };
+  tick(); musicTimer = setInterval(tick, 2600);
+}
+function stopAmbientMusic() { musicPlaying = false; if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } window.__musicMaster = null; updateMusicBtn(); }
+function toggleMusic() { if (musicPlaying) stopAmbientMusic(); else startAmbientMusic(); }
+function updateMusicBtn() { const b = document.getElementById("musicBtn"); if (b) b.textContent = musicPlaying ? "🎵 موسيقى" : "🔇 صامت"; }
+
+// ===== Enhanced Voice Synthesis (Male / Female selection + reliable Arabic loading) =====
+let voiceGender = "male";
+let availableVoices = [];
+function loadVoices() {
+  if ("speechSynthesis" in window) availableVoices = window.speechSynthesis.getVoices() || [];
+}
+loadVoices();
+if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function setVoiceGender(g) {
+  voiceGender = g;
+  const sm = document.getElementById("splashMaleBtn"), sf = document.getElementById("splashFemaleBtn");
+  if (sm && sf) { sm.classList.toggle("active", g === "male"); sf.classList.toggle("active", g === "female"); }
+  const hb = document.getElementById("voiceGenderBtn");
+  if (hb) hb.textContent = g === "male" ? "👨 رجل" : "👩 سيدة";
+}
+function toggleVoiceGender() {
+  setVoiceGender(voiceGender === "male" ? "female" : "male");
+  speakArabic(voiceGender === "male" ? "تم اختيار صوت رجل" : "تم اختيار صوت سيدة");
+}
+function pickBestArabicVoice(gender) {
+  if (!availableVoices.length) loadVoices();
+  const arVoices = availableVoices.filter(v => (v.lang || "").toLowerCase().startsWith("ar"));
+  if (!arVoices.length) return null;
+  const maleHints = ["hamed", "maged", "tarik", "tariq", "naayf", "male", "shakir", "bassel"];
+  const femaleHints = ["salma", "zira", "laila", "amira", "zariyah", "female", "hoda", "sana", "fatima"];
+  const hints = gender === "male" ? maleHints : femaleHints;
+  const match = arVoices.find(v => hints.some(h => (v.name || "").toLowerCase().includes(h)));
+  return match || arVoices[0];
+}
+function speakArabic(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const clean = stripDiacritics(text).replace(/\s+بن\s+/g, " ").replace(/^بن\s+/g, "").trim();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "ar-SA";
+    const v = pickBestArabicVoice(voiceGender);
+    if (v) u.voice = v;
+    u.rate = voiceGender === "male" ? 0.90 : 0.94;
+    u.pitch = voiceGender === "male" ? 0.85 : 1.18;
+    u.volume = 1.0;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+const tabIntros = {
+  tree: "أنت الآن في قسم الشجرة التفاعلية، اضغط على أي فرع لعرض الأبناء والبنات",
+  poster: "أنت الآن في عرض الشجرة الكاملة بجودة عالية مع إمكانية التكبير والطباعة",
+  lineage: "أنت الآن في قسم تسلسلي، اختر اسمك لتتعرف على تسلسلك صعوداً حتى سهيم الأكبر",
+  game: "أنت الآن في لعبة تسلسل الأحفاد، رتب الأسماء واكسب النقاط لتحصل على الشهادة",
+  stats: "أنت الآن في قسم الإحصائيات والنبذة وطلب تحديث الشجرة عبر واتساب"
+};
+
+let appEntered = false;
+function enterApp() {
+  if (appEntered) return;
+  appEntered = true;
+  const splash = document.getElementById("splashOverlay");
+  if (splash) {
+    splash.style.display = "none";
+    splash.style.pointerEvents = "none";
+  }
+  try { ensureAudioCtx(); } catch (e) {}
+  try { startAmbientMusic(); } catch (e) {}
+  try {
+    setTimeout(() => {
+      speakArabic("مرحبا بكم داخل شجرة عائلة السهامات بالمراشدة، نتمنى لكم جولة ممتعة");
+    }, 180);
+  } catch (e) {}
+}
+
+// ===== Indexing & Stats =====
+const flatPeople = [], nodeMap = new Map(), seenKeys = new Set(), nameFreq = new Map();
+let maxDepth = 0, totalBranches = 0, totalSons = 0, totalDaughters = 0;
+function countName(n) {
+  if (!n || n.includes("أخت") || n.includes("بنات")) return;
+  nameFreq.set(n, (nameFreq.get(n) || 0) + 1);
+}
+function indexTree(node, path = [], depth = 1) {
+  if (depth > maxDepth) maxDepth = depth;
+  totalBranches++;
+  const cur = dedupeChain([...path, node.name]);
+  const full = cur.slice().reverse().join(" ");
+  nodeMap.set(node.id, { node, path: cur, fullName: full });
+  const addP = (name, p, type) => {
+    const fn = p.slice().reverse().join(" "), k = type + ":" + normalizeAr(fn);
+    if (!seenKeys.has(k)) { seenKeys.add(k); flatPeople.push({ id: node.id, name, fullName: fn, path: p, type }); countName(name); }
+  };
+  addP(node.name, cur, "branch");
+  (node.sons || []).forEach(s => { totalSons++; addP(s, dedupeChain([...cur, s]), "son"); });
+  (node.daughters || []).forEach(d => { totalDaughters++; addP(d, dedupeChain([...cur, d]), "daughter"); });
+  (node.children || []).forEach(ch => indexTree(ch, cur, depth + 1));
+}
+indexTree(ROOT);
+
+document.getElementById("statsGrid").innerHTML = `
+  <div class="stat-tile"><div class="stat-num">${flatPeople.length}</div><div class="stat-lbl">إجمالي الأفراد</div></div>
+  <div class="stat-tile"><div class="stat-num">${totalBranches}</div><div class="stat-lbl">عدد الفروع</div></div>
+  <div class="stat-tile"><div class="stat-num">${maxDepth}</div><div class="stat-lbl">عدد الأجيال</div></div>
+  <div class="stat-tile"><div class="stat-num">${totalSons}</div><div class="stat-lbl">أبناء مسجلون</div></div>
+  <div class="stat-tile"><div class="stat-num">${totalDaughters}</div><div class="stat-lbl">بنات مسجلات</div></div>
+`;
+const topNames = Array.from(nameFreq.entries()).sort((a,b) => b[1]-a[1]).slice(0, 8);
+document.getElementById("topNamesWrap").innerHTML = topNames.map(([n,c]) => `<span class="name-badge">${n} (${c})</span>`).join("");
+
+// ===== Builders =====
+function buildTreeDom(node, depth = 0) {
+  const li = document.createElement("li"); li.className = "node-item"; li.id = "li-" + node.id;
+  const hasCh = Array.isArray(node.children) && node.children.length > 0;
+  const card = document.createElement("div"); card.className = "node-card " + (node.type || "sub");
+  const head = document.createElement("div"); head.className = "node-head";
+  const left = document.createElement("div"); left.className = "node-left";
+  const badge = document.createElement("span"); badge.className = "badge-btn"; badge.textContent = hasCh ? "+" : "•";
+  left.appendChild(badge);
+  const nameEl = document.createElement("span"); nameEl.className = "node-name"; nameEl.textContent = node.name;
+  left.appendChild(nameEl);
+  if (node.role) { const r = document.createElement("span"); r.className = "node-role"; r.textContent = "(" + node.role + ")"; left.appendChild(r); }
+  head.appendChild(left);
+  const btns = document.createElement("div"); btns.className = "btn-group";
+  const sp = document.createElement("button"); sp.className = "mini-btn"; sp.textContent = "🔊";
+  sp.onclick = e => { e.stopPropagation(); const info = nodeMap.get(node.id); speakArabic((info ? info.path : [node.name]).slice().reverse().join("، ")); };
+  const tr = document.createElement("button"); tr.className = "mini-btn"; tr.textContent = "تسلسلي";
+  tr.onclick = e => { e.stopPropagation(); openLineageFor(node.id); };
+  btns.appendChild(sp); btns.appendChild(tr); head.appendChild(btns);
+  card.appendChild(head);
+  if ((node.sons && node.sons.length) || (node.daughters && node.daughters.length)) {
+    const chips = document.createElement("div"); chips.className = "chips";
+    if (node.sons && node.sons.length) { const s = document.createElement("div"); s.className = "chip sons"; s.textContent = "الأبناء: " + dedupeChain(node.sons).join(" • "); chips.appendChild(s); }
+    if (node.daughters && node.daughters.length) { const d = document.createElement("div"); d.className = "chip daughters"; d.textContent = "البنات: " + dedupeChain(node.daughters).join(" • "); chips.appendChild(d); }
+    card.appendChild(chips);
+  }
+  li.appendChild(card);
+  if (hasCh) {
+    const wrap = document.createElement("div"); wrap.className = "children-wrap" + (depth === 0 ? " open" : "");
+    if (depth === 0) badge.textContent = "−";
+    const ul = document.createElement("ul");
+    node.children.forEach(ch => ul.appendChild(buildTreeDom(ch, depth + 1)));
+    wrap.appendChild(ul); li.appendChild(wrap);
+    head.onclick = () => { const open = wrap.classList.toggle("open"); badge.textContent = open ? "−" : "+"; };
+  }
+  return li;
+}
+document.getElementById("treeRoot").appendChild(buildTreeDom(ROOT, 0));
+
+function buildPosterDom(node, isRoot = false) {
+  const ul = document.createElement("ul"); ul.className = "org-ul" + (isRoot ? " root-ul" : "");
+  const li = document.createElement("li"); li.className = "org-li";
+  const box = document.createElement("div"); box.className = "org-box " + (node.type || "sub");
+  let sub = "";
+  if (node.sons && node.sons.length) sub += "الأبناء: " + dedupeChain(node.sons).join("، ");
+  if (node.daughters && node.daughters.length) sub += (sub ? " | " : "") + "البنات: " + dedupeChain(node.daughters).join("، ");
+  box.innerHTML = `<div class="org-name">${node.name}${node.role ? " (" + node.role + ")" : ""}</div>${sub ? '<div class="org-sub">' + sub + '</div>' : ''}`;
+  li.appendChild(box);
+  if (node.children && node.children.length) node.children.forEach(ch => li.appendChild(buildPosterDom(ch, false)));
+  ul.appendChild(li); return ul;
+}
+document.getElementById("fullPosterRoot").appendChild(buildPosterDom(ROOT, true));
+
+let posterScale = 1;
+function zoomPoster(d) { posterScale = Math.min(2, Math.max(0.45, posterScale + d)); document.getElementById("orgChartInner").style.transform = `scale(${posterScale})`; }
+function resetPosterZoom() { posterScale = 1; document.getElementById("orgChartInner").style.transform = "scale(1)"; }
+
+function switchTab(name) {
+  try {
+    if (!appEntered) {
+      const splash = document.getElementById("splashOverlay");
+      if (splash) { splash.style.display = "none"; splash.style.pointerEvents = "none"; }
+      appEntered = true;
     }
-
-    function pickName(name, info = "") {
-      selected = { name, gen: info };
-      document.getElementById("selName").textContent = name;
-      document.getElementById("selInfo").textContent = info || "تسلسل عائلة السهامات";
-      speak(name);
-    }
-
-    function switchTab(id) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === id));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
-    }
-    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
-
-    function buildUpNode(node, query, level = 1) {
-      const li = document.createElement("li");
-      const leaf = document.createElement("div");
-      const isHit = query && node.name.includes(query.trim());
-      leaf.className = `leaf ${level === 1 ? "root" : ""} ${isHit ? "hit" : ""}`;
-      leaf.innerHTML = `<div class="leaf-name">${node.name}</div><div class="leaf-gen">${node.gen || ""}</div>`;
-      leaf.onclick = () => pickName(node.name, node.gen);
-      li.appendChild(leaf);
-      if (node.children && node.children.length) {
-        const ul = document.createElement("ul");
-        node.children.forEach(ch => ul.appendChild(buildUpNode(ch, query, level + 1)));
-        li.appendChild(ul);
+    document.querySelectorAll(".tab-view").forEach(v => {
+      const isMatch = v.id === "tab-" + name;
+      v.classList.toggle("active", isMatch);
+      v.style.display = isMatch ? "block" : "none";
+    });
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    if (name === "game" && !currentGameTarget) startNewGameRound();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  } catch (e) {}
+  try {
+    if (tabIntros && tabIntros[name]) speakArabic(tabIntros[name]);
+  } catch (e) {}
+}
+function collapseToRoot() {
+  switchTab("tree");
+  document.querySelectorAll(".children-wrap").forEach(el => {
+    const isRoot = el.parentElement && el.parentElement.id === "li-" + ROOT.id;
+    el.classList.toggle("open", isRoot);
+    const b = el.parentElement && el.parentElement.querySelector(".badge-btn");
+    if (b) b.textContent = isRoot ? "−" : "+";
+  });
+}
+function focusBranch(id) {
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === "tab-tree"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "tree"));
+  const entry = nodeMap.get(id); if (!entry) return;
+  entry.path.forEach(name => {
+    for (const [k, v] of nodeMap.entries()) {
+      if (v.node.name === name) {
+        const li = document.getElementById("li-" + k), w = li && li.querySelector(":scope > .children-wrap"), b = li && li.querySelector(":scope > .node-card .badge-btn");
+        if (w) { w.classList.add("open"); if (b) b.textContent = "−"; }
       }
-      return li;
     }
+  });
+  const t = document.getElementById("li-" + id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
-    function renderTree() {
-      const q = document.getElementById("searchInput").value;
-      const rootBox = document.getElementById("treeRoot");
-      rootBox.innerHTML = "";
-      const ul = document.createElement("ul");
-      ul.style.paddingBottom = "0";
-      ul.appendChild(buildUpNode(TREE_DATA, q, 1));
-      rootBox.appendChild(ul);
+const selectEl = document.getElementById("personSelect");
+flatPeople.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = p.name; selectEl.appendChild(o); });
+function renderChain(item) {
+  const list = document.getElementById("chainList"); list.innerHTML = "";
+  dedupeChain(item.path).forEach((name, i) => {
+    const d = document.createElement("div"); d.className = "chain-step";
+    d.innerHTML = `<span class="step-num">${i+1}</span><span>${name}</span>`; list.appendChild(d);
+  });
+}
+function speakSelectedLineage() { const item = flatPeople[Number(selectEl.value) || 0]; if (item) speakArabic(dedupeChain(item.path).slice().reverse().join("، ")); }
+selectEl.onchange = () => renderChain(flatPeople[Number(selectEl.value) || 0]);
+if (flatPeople.length) renderChain(flatPeople[0]);
+function openLineageFor(id) {
+  const idx = flatPeople.findIndex(p => p.id === id && p.type === "branch");
+  if (idx >= 0) { selectEl.value = idx; renderChain(flatPeople[idx]); }
+  switchTab("lineage");
+}
+
+const searchInput = document.getElementById("searchInput"), searchResults = document.getElementById("searchResults");
+searchInput.oninput = () => {
+  const q = normalizeAr(searchInput.value.trim());
+  if (!q) { searchResults.classList.remove("active"); searchResults.innerHTML = ""; return; }
+  const matches = flatPeople.filter(p => normalizeAr(p.fullName).includes(q) || normalizeAr(p.name).includes(q)).slice(0, 20);
+  searchResults.innerHTML = matches.length ? "" : `<div class="result-item"><div class="result-main"><div class="result-title">لا توجد نتائج</div></div></div>`;
+  matches.forEach(p => {
+    const div = document.createElement("div"); div.className = "result-item";
+    div.innerHTML = `<div class="result-main"><div class="result-title">${p.name}</div><div class="result-path">${dedupeChain(p.path).join(" ← ")}</div></div><button class="result-speak" type="button">🔊 نطق</button>`;
+    div.querySelector(".result-speak").onclick = e => { e.stopPropagation(); speakArabic(dedupeChain(p.path).slice().reverse().join("، ")); };
+    div.querySelector(".result-main").onclick = () => { searchInput.value = ""; searchResults.classList.remove("active"); focusBranch(p.id); };
+    searchResults.appendChild(div);
+  });
+  searchResults.classList.add("active");
+};
+
+// Game Engine
+const gameCandidates = flatPeople.filter(p => dedupeChain(p.path).length >= 3);
+let gameMode = "order", gameScore = 0, gameStreak = 0, currentGameTarget = null;
+let expectedOrder = [], pickedOrder = [], gameOptions = [], mcqAnswer = "", mcqAnswered = false;
+function shuffleArr(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function setGameMode(mode) {
+  gameMode = mode;
+  document.getElementById("modeOrderBtn").classList.toggle("active", mode === "order");
+  document.getElementById("modeMcqBtn").classList.toggle("active", mode === "mcq");
+  document.getElementById("undoBtn").style.display = mode === "order" ? "" : "none";
+  document.getElementById("checkBtn").style.display = mode === "order" ? "" : "none";
+  startNewGameRound();
+}
+function startNewGameRound() {
+  const pool = gameCandidates.length ? gameCandidates : flatPeople;
+  currentGameTarget = pool[Math.floor(Math.random() * pool.length)];
+  expectedOrder = dedupeChain(currentGameTarget.path).slice().reverse();
+  pickedOrder = []; mcqAnswered = false; document.getElementById("gameFeedback").textContent = "";
+  if (gameMode === "order") {
+    const set = new Set(expectedOrder);
+    const dist = shuffleArr(flatPeople.map(p => p.name).filter(n => !set.has(n)));
+    while (set.size < Math.min(expectedOrder.length + 2, 8) && dist.length) set.add(dist.pop());
+    gameOptions = shuffleArr(Array.from(set));
+    document.getElementById("gameTargetName").textContent = "تسلسل: " + currentGameTarget.name;
+    document.getElementById("gameTargetHint").textContent = "رتب الأسماء من الحفيد صعوداً حتى سهيم الأكبر (" + expectedOrder.length + " أسماء)";
+  } else {
+    mcqAnswer = expectedOrder[Math.min(1, expectedOrder.length - 1)];
+    const set = new Set([mcqAnswer]);
+    const dist = shuffleArr(flatPeople.map(p => p.name).filter(n => !set.has(n)));
+    while (set.size < 4 && dist.length) set.add(dist.pop());
+    gameOptions = shuffleArr(Array.from(set));
+    document.getElementById("gameTargetName").textContent = "من والد / جد: " + expectedOrder[0] + "؟";
+    document.getElementById("gameTargetHint").textContent = "اختر الاسم الصحيح في التسلسل الصاعد";
+  }
+  renderGameBoard();
+}
+function renderGameBoard() {
+  const level = Math.floor(gameScore / 30) + 1;
+  document.getElementById("gameScore").textContent = "النقاط: " + gameScore;
+  document.getElementById("gameStreak").textContent = "السلسلة: " + gameStreak;
+  document.getElementById("gameLevel").textContent = "المستوى: " + level;
+  document.getElementById("gameProgressBar").style.width = Math.min(100, (gameScore % 30) / 30 * 100) + "%";
+  if (level >= 3) document.getElementById("certBox").classList.add("show");
+
+  const pb = document.getElementById("gamePicked"); pb.innerHTML = "";
+  if (gameMode === "mcq") pb.innerHTML = '<span style="color:var(--muted);font-size:12.5px;">اختر إجابة واحدة من البطاقات بالأسفل</span>';
+  else if (!pickedOrder.length) pb.innerHTML = '<span style="color:var(--muted);font-size:12.5px;">اضغط على الأسماء بالترتيب الصحيح...</span>';
+  else pickedOrder.forEach((n, i) => { const s = document.createElement("span"); s.className = "picked-chip"; s.textContent = (i+1) + " - " + n; pb.appendChild(s); });
+  const ob = document.getElementById("gameOptions"); ob.innerHTML = "";
+  gameOptions.forEach(name => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "game-opt"; btn.textContent = name;
+    if (gameMode === "order") {
+      if (pickedOrder.includes(name)) btn.classList.add("used");
+      btn.onclick = () => { playSfx("click"); if (pickedOrder.length < expectedOrder.length) { pickedOrder.push(name); renderGameBoard(); } };
+    } else {
+      btn.onclick = () => {
+        if (mcqAnswered) return; mcqAnswered = true; const fb = document.getElementById("gameFeedback");
+        if (normalizeAr(name) === normalizeAr(mcqAnswer)) { btn.classList.add("correct-mcq"); gameStreak++; gameScore += 10 * gameStreak; fb.textContent = "أحسنت: " + mcqAnswer; playSfx("win"); speakArabic(expectedOrder.join("، ")); }
+        else { btn.classList.add("wrong-mcq"); gameStreak = 0; fb.textContent = "الصحيح هو: " + mcqAnswer; playSfx("err"); }
+        renderGameMetaOnly();
+      };
     }
+    ob.appendChild(btn);
+  });
+}
+function renderGameMetaOnly() {
+  const level = Math.floor(gameScore / 30) + 1;
+  document.getElementById("gameScore").textContent = "النقاط: " + gameScore;
+  document.getElementById("gameStreak").textContent = "السلسلة: " + gameStreak;
+  document.getElementById("gameLevel").textContent = "المستوى: " + level;
+  document.getElementById("gameProgressBar").style.width = Math.min(100, (gameScore % 30) / 30 * 100) + "%";
+  if (level >= 3) document.getElementById("certBox").classList.add("show");
+}
+function undoGamePick() { playSfx("click"); pickedOrder.pop(); renderGameBoard(); }
+function useGameHint() {
+  const fb = document.getElementById("gameFeedback");
+  if (gameMode === "mcq") { fb.textContent = "تلميح: يبدأ التسلسل بـ " + expectedOrder[0]; return; }
+  if (pickedOrder.length < expectedOrder.length) { pickedOrder.push(expectedOrder[pickedOrder.length]); playSfx("click"); fb.textContent = "تم إضافة التلميح رقم " + pickedOrder.length; renderGameBoard(); }
+}
+function checkGameOrder() {
+  const fb = document.getElementById("gameFeedback");
+  const ok = pickedOrder.length === expectedOrder.length && pickedOrder.every((n, i) => normalizeAr(n) === normalizeAr(expectedOrder[i]));
+  if (ok) { gameStreak++; gameScore += 15 * gameStreak; fb.textContent = "ممتاز: " + expectedOrder.join("، "); playSfx("win"); speakArabic(expectedOrder.join("، ")); }
+  else { gameStreak = 0; fb.textContent = "الترتيب الصحيح: " + expectedOrder.join("، "); playSfx("err"); }
+  renderGameBoard();
+}
+function speakGameTarget() { if (expectedOrder.length) speakArabic(expectedOrder.join("، ")); }
 
-    function renderProphetsStyle() {
-      const spine = document.getElementById("centerSpine");
-      const left = document.getElementById("leftBranches");
-      const right = document.getElementById("rightBranches");
-      spine.innerHTML = ""; left.innerHTML = ""; right.innerHTML = "";
+startNewGameRound();
+</script>
 
-      SPINE_NAMES.forEach((n, idx) => {
-        const el = document.createElement("div");
-        el.className = "medallion";
-        el.textContent = n;
-        el.onclick = () => pickName(n, `العمود الرئيسي — مرتبة ${idx + 1}`);
-        spine.appendChild(el);
+
+<script>
+(function() {
+  function isWhatsAppOrLocalViewer() {
+    const ua = (navigator.userAgent || "").toLowerCase();
+    const proto = (location.protocol || "").toLowerCase();
+    return proto === "content:" || proto === "file:" || ua.includes("whatsapp") || ua.includes("wv") || ua.includes("fbav") || ua.includes("instagram");
+  }
+
+  function forceInitialTreeView() {
+    try {
+      document.querySelectorAll(".tab-view").forEach(v => {
+        const isTree = v.id === "tab-tree";
+        v.classList.toggle("active", isTree);
+        v.style.setProperty("display", isTree ? "block" : "none", "important");
       });
-
-      LEFT_BRANCHES.forEach(n => {
-        const el = document.createElement("div");
-        el.className = "branch-leaf";
-        el.textContent = n;
-        el.onclick = () => pickName(n, "فرع جانبي أيسر");
-        left.appendChild(el);
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === "tree");
       });
+      const splash = document.getElementById("splashOverlay");
+      if (splash && !window.__appEnteredOnce) {
+        splash.style.display = "flex";
+        splash.style.pointerEvents = "auto";
+      }
+      window.scrollTo(0, 0);
+    } catch (e) {}
+  }
 
-      RIGHT_BRANCHES.forEach(n => {
-        const el = document.createElement("div");
-        el.className = "branch-leaf";
-        el.textContent = n;
-        el.onclick = () => pickName(n, "فرع جانبي أيمن");
-        right.appendChild(el);
+  // Wrap enterApp so we track __appEnteredOnce
+  const origEnter = window.enterApp;
+  window.enterApp = function() {
+    window.__appEnteredOnce = true;
+    if (typeof origEnter === "function") origEnter();
+    forceInitialTreeView();
+  };
+
+  // Wrap switchTab so it always resets display cleanly and never leaves last tab stuck
+  const origSwitch = window.switchTab;
+  window.switchTab = function(name) {
+    window.__appEnteredOnce = true;
+    const target = name || "tree";
+    try {
+      document.querySelectorAll(".tab-view").forEach(v => {
+        const match = v.id === "tab-" + target;
+        v.classList.toggle("active", match);
+        v.style.setProperty("display", match ? "block" : "none", "important");
       });
-
-      document.getElementById("rootBase").onclick = () => pickName("سهيم الأكبر", "جذر الشجرة");
-    }
-
-    function applyZoom() { document.documentElement.style.setProperty("--scale", zoom); }
-    document.getElementById("zoomInBtn").onclick = () => { zoom = Math.min(1.35, +(zoom + 0.1).toFixed(2)); applyZoom(); };
-    document.getElementById("zoomOutBtn").onclick = () => { zoom = Math.max(0.65, +(zoom - 0.1).toFixed(2)); applyZoom(); };
-    document.getElementById("resetZoomBtn").onclick = () => { zoom = 1; applyZoom(); };
-    document.getElementById("searchInput").oninput = renderTree;
-    document.getElementById("speakBtn").onclick = () => speak(selected.name);
-    document.getElementById("enterBtn").onclick = () => { switchTab("tab-prophets"); speak("شجرة عائلة السهامات"); };
-
-    function pairs(n, arr = []) {
-      (n.children || []).forEach(c => { arr.push({ parent: n.name, child: c.name }); pairs(c, arr); });
-      return arr;
-    }
-    function nextQuestion() {
-      const list = pairs(TREE_DATA);
-      const item = list[Math.floor(Math.random() * list.length)];
-      const opts = new Set([item.child]);
-      const all = list.map(x => x.child);
-      while (opts.size < Math.min(3, all.length)) opts.add(all[Math.floor(Math.random() * all.length)]);
-      document.getElementById("qText").textContent = `من الفروع التابعة لـ «${item.parent}»؟`;
-      document.getElementById("qMsg").textContent = "";
-      const box = document.getElementById("qOpts");
-      box.innerHTML = "";
-      [...opts].sort(() => Math.random() - 0.5).forEach(o => {
-        const b = document.createElement("button");
-        b.textContent = o;
-        b.style.cssText = "background:#eef7f0;color:#14532d;border:1px solid #9ec7ab;font-weight:700;";
-        b.onclick = () => { document.getElementById("qMsg").textContent = o === item.child ? "إجابة صحيحة." : `الصحيح: ${item.child}`; };
-        box.appendChild(b);
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === target);
       });
-    }
-    document.getElementById("nextQ").onclick = nextQuestion;
+      if (target === "game" && typeof startNewGameRound === "function" && !window.__gameInit) {
+        window.__gameInit = true;
+        startNewGameRound();
+      }
+      window.scrollTo(0, 0);
+    } catch (e) {}
+    try {
+      if (typeof tabIntros !== "undefined" && tabIntros[target] && typeof speakArabic === "function") {
+        speakArabic(tabIntros[target]);
+      }
+    } catch (e) {}
+  };
 
-    renderTree();
-    renderProphetsStyle();
-    nextQuestion();
-  </script>
-</body>
-</html>
+  // Event delegation for bottom nav (handles both click and touch reliably)
+  const nav = document.querySelector(".bottom-nav");
+  if (nav) {
+    let lastNavTs = 0;
+    const onNav = (ev) => {
+      const btn = ev.target.closest(".nav-btn");
+      if (!btn || !btn.dataset.tab) return;
+      const now = Date.now();
+      if (now - lastNavTs < 250) return;
+      lastNavTs = now;
+      ev.preventDefault();
+      window.switchTab(btn.dataset.tab);
+    };
+    nav.addEventListener("click", onNav, true);
+    nav.addEventListener("touchend", onNav, { passive: false });
+  }
+
+  // Splash button direct binding
+  const splashBtn = document.querySelector(".splash-btn");
+  if (splashBtn) {
+    let lastSplashTs = 0;
+    const onSplash = (ev) => {
+      const now = Date.now();
+      if (now - lastSplashTs < 300) return;
+      lastSplashTs = now;
+      ev.preventDefault();
+      window.enterApp();
+    };
+    splashBtn.addEventListener("click", onSplash, true);
+    splashBtn.addEventListener("touchend", onSplash, { passive: false });
+  }
+
+  // Android Intent / Chrome helper banner inside WhatsApp or content:// viewer
+  function openInChromeIntent() {
+    try {
+      if (location.protocol === "content:") {
+        const intentUrl = "intent://" + location.host + location.pathname + "#Intent;action=android.intent.action.VIEW;type=text/html;package=com.android.chrome;end";
+        window.location.href = intentUrl;
+        return;
+      }
+    } catch (e) {}
+    downloadHtmlFile();
+  }
+  window.openInChromeIntent = openInChromeIntent;
+
+  if (isWhatsAppOrLocalViewer()) {
+    const bar = document.createElement("div");
+    bar.style.cssText = "background:#fff8e1;color:#4e342e;border:1.5px solid #f0c36d;border-radius:14px;padding:12px;margin:10px 12px 0;font-size:12.5px;font-weight:700;line-height:1.6;";
+    bar.innerHTML = `
+      <div style="margin-bottom:8px;">⚠️ عارض واتساب يمنع الصوت والتقليب أحياناً وقد يفتح على آخر شاشة. للفتح الكامل بالصوت والتقليب:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="openInChromeIntent()" style="flex:1;min-width:140px;background:#163829;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;">🌐 فتح في Chrome</button>
+        <button type="button" onclick="downloadHtmlFile()" style="flex:1;min-width:140px;background:#266147;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;">⬇️ حفظ الملف</button>
+      </div>
+    `;
+    const main = document.querySelector("main.container");
+    if (main) main.insertBefore(bar, main.firstChild);
+  }
+
+  // Enforce clean start on load & pageshow (fixes WhatsApp WebView bfcache/restore)
+  document.addEventListener("DOMContentLoaded", forceInitialTreeView);
+  window.addEventListener("load", forceInitialTreeView);
+  window.addEventListener("pageshow", forceInitialTreeView);
+  forceInitialTreeView();
+})();
+</script>
+</body></html>
